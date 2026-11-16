@@ -899,6 +899,9 @@ SNS投稿は #BPMったー
             const poemAreaBottom = isBoxHidden ? height - 80 : outerBoxY;
             const poemAreaCenterY = poemAreaTop + (poemAreaBottom - poemAreaTop) / 2;
 
+            // 小書き文字の定義（ひらがな・カタカナ）
+            const smallKanaList = ['っ', 'ゃ', 'ゅ', 'ょ', 'ぁ', 'ぃ', 'ぅ', 'ぇ', 'ぉ', 'ッ', 'ャ', 'ュ', 'ョ', 'ァ', 'ィ', 'ゥ', 'ェ', 'ォ'];
+
             // 各列ごとに高さをあらかじめ計算して中央揃え配置するためのパス
             lines.forEach((line, lineIndex) => {
                 const currentX = startX - (lineIndex * lineSpacing);
@@ -907,8 +910,10 @@ SNS投稿は #BPMったー
                 let totalColHeight = 0;
                 for (let i = 0; i < line.length; i++) {
                     const char = line[i];
-                    if (['、', '。', 'っ', 'ゃ', 'ゅ', 'ょ', 'ぁ', 'ぃ', 'ぅ', 'ぇ', 'ぉ'].includes(char)) {
-                        totalColHeight += baseCharHeight * 1.35; // 句読点・小書き文字の後ろは少し広め
+                    if (['、', '。'].includes(char)) {
+                        totalColHeight += baseCharHeight * 1.35; 
+                    } else if (smallKanaList.includes(char)) {
+                        totalColHeight += baseCharHeight * 1.15; // 小書き文字の後ろは少し余白
                     } else if (['ー', '―', '—', '-', '–'].includes(char)) {
                         totalColHeight += baseCharHeight * 0.95; // 伸ばし棒の後ろは詰める
                     } else {
@@ -926,13 +931,13 @@ SNS投稿は #BPMったー
                         ctx.textBaseline = 'top';
                         ctx.textAlign = 'left';
                         ctx.fillText(char, currentX + (pSize * 0.65), currentY - (pSize * 0.55));
-                    } else if (['っ', 'ゃ', 'ゅ', 'ょ', 'ぁ', 'ぃ', 'ぅ', 'ぇ', 'ぉ'].includes(char)) {
-                        // 2. 小さい仮名も句読点と同じ要領で「右上」に配置
+                    } else if (smallKanaList.includes(char)) {
+                        // 2. カタカナ・ひらがなの小書き文字は「、」「。」の右端ラインから絶対に飛び出さないよう文字中心よりわずかに右へ配置
                         ctx.textBaseline = 'top';
                         ctx.textAlign = 'left';
-                        ctx.fillText(char, currentX + (pSize * 0.65), currentY - (pSize * 0.55));
+                        ctx.fillText(char, currentX + (pSize * 0.25), currentY - (pSize * 0.15));
                     } else if (['ー', '―', '—', '-', '–', '…', '‥', '「', '『', '（', '［', '【', '」', '』', '）', '］', '】'].includes(char)) {
-                        // 3. 伸ばし棒・ダッシュ（──）・三点リーダー・カギ括弧類は中央で90度回転して縦書き向きに描画
+                        // 3. 伸ばし棒・ダッシュ・三点リーダー・カギ括弧類は中央で90度回転して縦書き向きに描画
                         ctx.save();
                         ctx.translate(currentX + (pSize * 0.5), currentY + (pSize * 0.5));
                         ctx.rotate(Math.PI / 2);
@@ -947,9 +952,11 @@ SNS投稿は #BPMったー
                         ctx.fillText(char, currentX, currentY);
                     }
 
-                    // 文字ごとの送り幅の適用（句読点・小書き文字の後は半角空白分あけ、伸ばし棒の後は空白を開けない）
-                    if (['、', '。', 'っ', 'ゃ', 'ゅ', 'ょ', 'ぁ', 'ぃ', 'ぅ', 'ぇ', 'ぉ'].includes(char)) {
+                    // 文字ごとの送り幅の適用
+                    if (['、', '。'].includes(char)) {
                         currentY += baseCharHeight * 1.35;
+                    } else if (smallKanaList.includes(char)) {
+                        currentY += baseCharHeight * 1.15;
                     } else if (['ー', '―', '—', '-', '–'].includes(char)) {
                         currentY += baseCharHeight * 0.95;
                     } else {
