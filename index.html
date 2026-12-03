@@ -256,6 +256,7 @@ SNS投稿は #BPMったー
 ご提供頂きました！
 
 【SITE AUTHOR】 <a href="https://lit.link/mi11emint" target="_blank" rel="noopener" class="underline text-rose-400">鳳月 眠人</a>
+ ▷▶︎▷<a href="https://mi11emint.github.io/2min-WaveMovie/" target="_blank" rel="noopener" class="underline text-rose-400">作成した画像に音をつけてみる？</a>
 2026年11月1日</div>
 
             <div class="pt-2 border-t border-zinc-800 flex justify-end">
@@ -902,26 +903,33 @@ SNS投稿は #BPMったー
             // 小書き文字の定義（ひらがな・カタカナ）
             const smallKanaList = ['っ', 'ゃ', 'ゅ', 'ょ', 'ぁ', 'ぃ', 'ぅ', 'ぇ', 'ぉ', 'ッ', 'ャ', 'ュ', 'ョ', 'ァ', 'ィ', 'ゥ', 'ェ', 'ォ'];
 
-            // 各列ごとに高さをあらかじめ計算して中央揃え配置するためのパス
-            lines.forEach((line, lineIndex) => {
-                const currentX = startX - (lineIndex * lineSpacing);
-                
-                // 列ごとの全文字の占有高さを計算
-                let totalColHeight = 0;
+            // 全列の中で最大の占有高さを計算し、行頭（上端）のY座標を全列で統一する
+            let maxColHeight = 0;
+            lines.forEach((line) => {
+                let colH = 0;
                 for (let i = 0; i < line.length; i++) {
                     const char = line[i];
                     if (['、', '。'].includes(char)) {
-                        totalColHeight += baseCharHeight * 1.35; 
+                        colH += baseCharHeight * 1.35;
                     } else if (smallKanaList.includes(char)) {
-                        totalColHeight += baseCharHeight * 1.15; // 小書き文字の後ろは少し余白
+                        colH += baseCharHeight * 1.15;
                     } else if (['ー', '―', '—', '-', '–'].includes(char)) {
-                        totalColHeight += baseCharHeight * 0.95; // 伸ばし棒の後ろは詰める
+                        colH += baseCharHeight * 0.95;
                     } else {
-                        totalColHeight += baseCharHeight;
+                        colH += baseCharHeight;
                     }
                 }
+                if (colH > maxColHeight) {
+                    maxColHeight = colH;
+                }
+            });
 
-                let currentY = poemAreaCenterY - (totalColHeight / 2);
+            const commonStartY = poemAreaCenterY - (maxColHeight / 2);
+
+            // 各列ごとに計算済みの共通開始Y座標（commonStartY）から配置
+            lines.forEach((line, lineIndex) => {
+                const currentX = startX - (lineIndex * lineSpacing);
+                let currentY = commonStartY;
 
                 for (let i = 0; i < line.length; i++) {
                     const char = line[i];
