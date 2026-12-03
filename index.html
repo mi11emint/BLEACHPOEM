@@ -60,10 +60,20 @@
                 </h1>
             </div>
 
-            <!-- 利用規約を開くボタン -->
-            <button onclick="openTermsModal()" class="bg-accentRed hover:bg-rose-600 active:scale-95 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition shadow-md min-h-[32px]">
-                利用規約
-            </button>
+            <div class="flex items-center gap-2">
+                <!-- 𝕏への共有ボタン -->
+                <button onclick="shareToX()" title="𝕏で共有" class="bg-black hover:bg-zinc-900 border border-zinc-700 active:scale-95 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg transition shadow-md min-h-[32px] flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path>
+                    </svg>
+                    <span>共有</span>
+                </button>
+
+                <!-- 利用規約を開くボタン -->
+                <button onclick="openTermsModal()" class="bg-accentRed hover:bg-rose-600 active:scale-95 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition shadow-md min-h-[32px]">
+                    利用規約
+                </button>
+            </div>
         </div>
     </header>
 
@@ -398,6 +408,14 @@ SNS投稿は #BPMったー
             }
             await render();
         };
+
+        // 𝕏への共有処理
+        function shareToX() {
+            const shareText = "BLEACH POEM MAKER #BPMったー\n";
+            const shareUrl = window.location.href;
+            const intentUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(shareUrl)}`;
+            window.open(intentUrl, '_blank', 'noopener,noreferrer');
+        }
 
         // カラー/モノクロ切替ボタンの処理
         function toggleColorMode() {
